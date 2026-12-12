@@ -29,6 +29,66 @@ export type DiarioPost = {
 
 export const diarioPosts: DiarioPost[] = [
   {
+    slug: 'mae-e-filho-no-tatame-treino-18h-19h-20h-jiu-jitsu',
+    title: 'Mãe e filho no tatame: o jiu-jítsu que une gerações',
+    seoTitle: 'Mãe e filho no tatame: jiu-jítsu em família em Diadema',
+    excerpt:
+      'O novo vídeo do canal mostra os treinos das 18h, 19h e 20h, com crianças e adultos crescendo juntos, e um momento especial de mãe e filho no tatame.',
+    keywords: [
+      'jiu-jítsu em família',
+      'mãe e filho no jiu-jítsu',
+      'jiu-jítsu em Diadema',
+      'Projeto Mão Com Mão',
+      'projeto social de jiu-jítsu'
+    ],
+    category: 'Vídeo',
+    publishedAt: '2026-12-12',
+    publishedLabel: '12 de dezembro de 2026',
+    eventDate: '2026-12-12',
+    eventDateLabel: 'Sábado, 12 de dezembro de 2026',
+    image: '/images/diario-mae-e-filho-no-tatame.jpg',
+    imageAlt: 'Capa do vídeo Mãe e Filho no Tatame, com os treinos das 18h, 19h e 20h do Projeto Mão Com Mão',
+    imageOrientation: 'wide',
+    youtubeId: 'Cy9uoEJzf9g',
+    youtubeUrl: 'https://youtu.be/Cy9uoEJzf9g',
+    useCustomVideoCover: true,
+    videoPublishedAt: '2026-12-12T08:48:12-03:00',
+    paragraphs: [
+      'No Projeto Mão Com Mão, o jiu-jítsu une gerações. O novo vídeo do canal acompanha um pouco dos treinos das turmas das 18h, 19h e 20h, com crianças e adultos aprendendo, treinando e crescendo juntos no tatame.',
+      'Entre os destaques está um momento especial de mãe e filho compartilhando o mesmo caminho. É uma imagem que resume bem o que buscamos: o esporte aproximando as famílias.',
+      'Cada aula fortalece o corpo, ensina disciplina e respeito e constrói vínculos dentro e fora do tatame. É assim que o projeto promove transformação por meio do esporte em Diadema.',
+      'Assista, deixe seu gostei, inscreva-se no canal e compartilhe com quem também acredita na força do esporte e da família. Oss!'
+    ]
+  },
+  {
+    slug: 'graduacao-jiu-jitsu-13-dezembro-mao-com-mao',
+    title: 'É amanhã: graduação do Projeto Mão Com Mão, 13 de dezembro, às 10h',
+    seoTitle: 'Graduação de jiu-jítsu em Diadema: 13 de dezembro, às 10h',
+    excerpt:
+      'Neste domingo, 13 de dezembro, às 10h, nossos alunos vivem um dia especial: a graduação do Projeto Mão Com Mão. As famílias são nossas convidadas.',
+    keywords: [
+      'graduação de jiu-jítsu em Diadema',
+      'graduação Mão Com Mão',
+      'troca de faixa jiu-jítsu infantil',
+      'Projeto Mão Com Mão',
+      'jiu-jítsu em Diadema'
+    ],
+    category: 'Evento',
+    publishedAt: '2026-12-12',
+    publishedLabel: '12 de dezembro de 2026',
+    eventDate: '2026-12-13',
+    eventDateLabel: 'Domingo, 13 de dezembro de 2026, às 10h',
+    image: '/images/diario-turma-crescendo-novo-espaco.jpg',
+    imageAlt: 'Alunos, professores e famílias do Projeto Mão Com Mão reunidos no tatame',
+    imageOrientation: 'fourThree',
+    paragraphs: [
+      'Chegou a hora. Neste domingo, 13 de dezembro, às 10h, o Projeto Mão Com Mão realiza a graduação dos seus alunos.',
+      'A graduação reconhece o esforço, a frequência, a disciplina e o crescimento de cada um ao longo da caminhada no tatame. Mais do que trocar de faixa, é a celebração do compromisso, do respeito e da perseverança.',
+      'As famílias são parte dessa conquista e são nossas convidadas. Cheguem com antecedência, tragam o carinho e a torcida.',
+      'Parabéns a todos os alunos, professores e responsáveis que construíram esse momento juntos. Até amanhã. Oss!'
+    ]
+  },
+  {
     slug: 'rumo-graduacao-treino-18h-19h-jiu-jitsu-diadema',
     title: 'Rumo à graduação: turmas das 18h e 19h intensificam os treinos',
     seoTitle: 'Rumo à graduação: treino de jiu-jítsu infantil em Diadema',
