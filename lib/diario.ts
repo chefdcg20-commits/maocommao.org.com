@@ -62,10 +62,10 @@ export const diarioPosts: DiarioPost[] = [
   },
   {
     slug: 'graduacao-jiu-jitsu-13-dezembro-mao-com-mao',
-    title: 'É amanhã: graduação do Projeto Mão Com Mão, 13 de dezembro, às 10h',
-    seoTitle: 'Graduação de jiu-jítsu em Diadema: 13 de dezembro, às 10h',
+    title: 'Graduação 2026 do Projeto Mão Com Mão',
+    seoTitle: 'Graduação 2026 de jiu-jítsu em Diadema',
     excerpt:
-      'Neste domingo, 13 de dezembro, às 10h, nossos alunos vivem um dia especial: a graduação do Projeto Mão Com Mão. As famílias são nossas convidadas.',
+      'Neste domingo, 13 de dezembro, às 10h, nossos alunos vivem um dia especial: a Graduação 2026 do Projeto Mão Com Mão, no Ginásio Rômulo Ducan Arante. As famílias são nossas convidadas.',
     keywords: [
       'graduação de jiu-jítsu em Diadema',
       'graduação Mão Com Mão',
@@ -77,15 +77,15 @@ export const diarioPosts: DiarioPost[] = [
     publishedAt: '2026-12-12',
     publishedLabel: '12 de dezembro de 2026',
     eventDate: '2026-12-13',
-    eventDateLabel: 'Domingo, 13 de dezembro de 2026, às 10h',
+    eventDateLabel: 'Domingo, 13 de dezembro de 2026, às 10h, no Ginásio Rômulo Ducan Arante',
     image: '/images/diario-turma-crescendo-novo-espaco.jpg',
     imageAlt: 'Alunos, professores e famílias do Projeto Mão Com Mão reunidos no tatame',
     imageOrientation: 'fourThree',
     paragraphs: [
-      'Chegou a hora. Neste domingo, 13 de dezembro, às 10h, o Projeto Mão Com Mão realiza a graduação dos seus alunos.',
+      'Chegou a hora. Neste domingo, 13 de dezembro, às 10h, o Projeto Mão Com Mão realiza a Graduação 2026 dos seus alunos, no Ginásio Rômulo Ducan Arante, na Av. Casa Grande, 485, em Diadema.',
       'A graduação reconhece o esforço, a frequência, a disciplina e o crescimento de cada um ao longo da caminhada no tatame. Mais do que trocar de faixa, é a celebração do compromisso, do respeito e da perseverança.',
       'As famílias são parte dessa conquista e são nossas convidadas. Cheguem com antecedência, tragam o carinho e a torcida.',
-      'Parabéns a todos os alunos, professores e responsáveis que construíram esse momento juntos. Até amanhã. Oss!'
+      'Parabéns a todos os alunos, professores e responsáveis que construíram esse momento juntos. Nos vemos no ginásio. Oss!'
     ]
   },
   {
