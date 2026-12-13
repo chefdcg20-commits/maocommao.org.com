@@ -1,3 +1,4 @@
+import * as SecureStore from "expo-secure-store";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Alert, FlatList, Image, Linking, Modal, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import { api, ApiError, Enrollment, errorText } from "../api";
@@ -12,6 +13,31 @@ const STATUS: Record<string, string> = {
 };
 const WAITING = ["pending", "under_review", "changes_requested"];
 
+const FAMILY_URL = "https://maocommao-org-com.vercel.app/familia/?cadastro=1";
+const sentKey = (id: string) => `mcm-sent-${id}`;
+
+// Link do WhatsApp do responsavel com o acesso do aluno ja escrito. Devolve "" se o telefone nao servir.
+function accessLink(row: Enrollment, code: string) {
+  let phone = (row.guardian_phone || "").replace(/\D/g, "").replace(/^0+/, "");
+  if (phone.length === 10 || phone.length === 11) phone = `55${phone}`;
+  if (!/^55\d{10,11}$/.test(phone)) return "";
+  const guardian = (row.guardian_full_name || "").trim().split(" ")[0];
+  const text = [
+    `Olá${guardian ? `, ${guardian}` : ""}! Aqui é do Projeto Mão Com Mão. 🥋`,
+    `Agora você pode acompanhar pelo celular as presenças, a faixa e os avisos de ${row.student_full_name.trim()}.`,
+    "",
+    `1) Abra: ${FAMILY_URL}`,
+    `2) Crie sua conta com o código do grupo: ${code}`,
+    "(Se você já tem conta, toque em \"Já tenho conta\".)",
+    "3) Toque em \"Meus alunos\" e depois em \"Vincular aluno\".",
+    `Matrícula: ${row.membership_number}`,
+    "Data: a de nascimento do aluno.",
+    "",
+    "Guarde sua senha. Oss!",
+  ].join("\n");
+  return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+}
+
 // Cadastros de alunos (so mestres): ver dados, aprovar, recusar e definir faixa.
 export default function EnrollmentsScreen() {
   const [rows, setRows] = useState<Enrollment[]>([]);
@@ -22,6 +48,37 @@ export default function EnrollmentsScreen() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
+  const [code, setCode] = useState("");
+  const [sent, setSent] = useState<Record<string, boolean>>({});
+
+  // Codigo do grupo que entra na mensagem de acesso (o mesmo que aparece em Avisos).
+  useEffect(() => {
+    api<{ code: string }>({ action: "get_signup_code" }).then((r) => setCode(r.code || "")).catch(() => setCode(""));
+  }, []);
+
+  // Lembra neste aparelho para quem o WhatsApp ja foi aberto.
+  useEffect(() => {
+    Promise.all(rows.filter((r) => r.status === "approved").map(async (r) => [r.id, !!(await SecureStore.getItemAsync(sentKey(r.id)))] as const))
+      .then((list) => setSent(Object.fromEntries(list)))
+      .catch(() => undefined);
+  }, [rows]);
+
+  async function sendAccess(row: Enrollment, url: string) {
+    try {
+      await Linking.openURL(url);
+      setSent((current) => ({ ...current, [row.id]: true }));
+      await SecureStore.setItemAsync(sentKey(row.id), "1");
+    } catch {
+      Alert.alert("Não foi possível abrir o WhatsApp");
+    }
+  }
+
+  function accessButton(row: Enrollment) {
+    if (row.status !== "approved" || !row.membership_number || !code) return null;
+    const url = accessLink(row, code);
+    if (!url) return <Text style={[styles.muted, { marginTop: 8, color: colors.amber }]}>Confira o telefone do responsável</Text>;
+    return <Button label={sent[row.id] ? "✓ Aberto · enviar de novo" : "Enviar acesso por WhatsApp"} kind={sent[row.id] ? "secondary" : "primary"} onPress={() => sendAccess(row, url)} />;
+  }
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -100,6 +157,8 @@ export default function EnrollmentsScreen() {
                 </View>
                 <Text style={{ color: colors.muted, fontSize: 20 }}>{open === r.id ? "⌃" : "⌄"}</Text>
               </Pressable>
+
+              {accessButton(r)}
 
               {open === r.id && (
                 <View style={{ marginTop: 10, gap: 4 }}>
