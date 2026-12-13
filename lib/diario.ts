@@ -29,6 +29,38 @@ export type DiarioPost = {
 
 export const diarioPosts: DiarioPost[] = [
   {
+    slug: 'graduacao-2026-faixa-nova-oracao-alegria-jiu-jitsu-diadema',
+    title: 'Graduação 2026: faixa nova, oração e muita alegria',
+    seoTitle: 'Graduação de jiu-jítsu 2026 em Diadema: faixa nova e muita alegria',
+    excerpt:
+      'Foi dia de festa no Projeto Mão Com Mão. Assista à Graduação 2026: a chegada, a entrega das faixas e dos graus, a palavra, a oração e a faixa pro alto.',
+    keywords: [
+      'graduação de jiu-jítsu 2026',
+      'graduação de jiu-jítsu em Diadema',
+      'graduação Mão Com Mão',
+      'Projeto Mão Com Mão',
+      'jiu-jítsu infantil em Diadema'
+    ],
+    category: 'Vídeo',
+    publishedAt: '2026-12-13',
+    publishedLabel: '13 de dezembro de 2026',
+    eventDate: '2026-12-13',
+    eventDateLabel: 'Domingo, 13 de dezembro de 2026, no Ginásio Rômulo Ducan Arante',
+    image: '/images/diario-graduacao-2026-faixa-nova.jpg',
+    imageAlt: 'Graduação 2026: alunos e professores do Projeto Mão Com Mão jogando as faixas para o alto no ginásio',
+    imageOrientation: 'wide',
+    youtubeId: 'sVs6Rv-cpUA',
+    youtubeUrl: 'https://youtu.be/sVs6Rv-cpUA',
+    useCustomVideoCover: true,
+    videoPublishedAt: '2026-12-13T15:33:29-03:00',
+    paragraphs: [
+      'Foi dia de festa no Projeto Social Mão Com Mão. No domingo, 13 de dezembro, o Ginásio Rômulo Ducan Arante recebeu alunos, professores e famílias para a Graduação 2026.',
+      'No vídeo você acompanha a chegada, a entrega das faixas e dos graus, a palavra, a oração e o momento da faixa pro alto.',
+      'Parabéns a todos os graduados e às famílias que caminham com a gente. Cada faixa nova representa presença, disciplina, respeito e perseverança.',
+      'Assista, curta e compartilhe. O seu apoio faz o projeto crescer. Oss!'
+    ]
+  },
+  {
     slug: 'mae-e-filho-no-tatame-treino-18h-19h-20h-jiu-jitsu',
     title: 'Mãe e filho no tatame: o jiu-jítsu que une gerações',
     seoTitle: 'Mãe e filho no tatame: jiu-jítsu em família em Diadema',
