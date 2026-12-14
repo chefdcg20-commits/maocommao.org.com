@@ -6,6 +6,7 @@ const ITEMS: [string, string, string][] = [
   ["🌐", "Site", LINKS.site],
   ["📸", "Instagram", LINKS.instagram],
   ["👍", "Facebook", LINKS.facebook],
+  ["▶️", "YouTube", LINKS.youtube],
   ["💬", "Grupo", LINKS.group],
   ["📍", "Mapa", LINKS.maps],
 ];

@@ -1,6 +1,7 @@
 import { ReactNode, useCallback, useEffect, useState } from "react";
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { api, Role } from "../api";
+import { LINKS } from "../info";
 import { colors } from "../theme";
 import AnnounceScreen from "./AnnounceScreen";
 import BraceletScreen from "./BraceletScreen";
@@ -13,7 +14,7 @@ import ReportScreen from "./ReportScreen";
 import RosterScreen from "./RosterScreen";
 
 type Screen = "hall" | "roster" | "enrollments" | "report" | "inbox" | "announce" | "news" | "students" | "info" | "library" | "contact" | "bracelet" | "jornal";
-type Tile = { key: Screen; icon: string; label: string; hint?: string; badge?: number };
+type Tile = { key: Screen | "diario" | "galeria"; icon: string; label: string; hint?: string; badge?: number; url?: string };
 
 const ROLE_LABEL = { mestre: "Mestre", professor: "Professor", family: "Família" } as const;
 
@@ -54,6 +55,8 @@ export default function Shell({ role, onLogout }: { role: Role; onLogout: () => 
   const common: Tile[] = [
     { key: "info", icon: "ℹ️", label: "O projeto", hint: "Aulas, ações e documentos" },
     { key: "jornal", icon: "📰", label: "Jornal do Jiu-Jitsu", hint: "Resultados, competições e alertas" },
+    { key: "diario", icon: "🗞️", label: "Diário Mão Com Mão", hint: "Notícias do projeto", url: LINKS.diary },
+    { key: "galeria", icon: "🖼️", label: "Galeria", hint: "Fotos do projeto", url: LINKS.gallery },
     { key: "library", icon: "📚", label: "Biblioteca", hint: "Videoaulas, técnicas e documentos" },
     { key: "contact", icon: "🤝", label: "Contato e apoio", hint: "Redes, mapa e PIX" },
   ];
@@ -120,7 +123,7 @@ function Grid({ tiles, onPick }: { tiles: Tile[]; onPick: (key: Screen) => void 
   return (
     <View style={styles.grid}>
       {tiles.map((t) => (
-        <Pressable key={t.key} style={styles.tile} onPress={() => onPick(t.key)}>
+        <Pressable key={t.key} style={styles.tile} onPress={() => (t.url ? Linking.openURL(t.url).catch(() => undefined) : onPick(t.key as Screen))}>
           <Text style={styles.icon}>{t.icon}</Text>
           <Text style={styles.label}>{t.label}</Text>
           {!!t.hint && <Text style={styles.hint}>{t.hint}</Text>}

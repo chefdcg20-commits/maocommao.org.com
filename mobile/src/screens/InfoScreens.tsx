@@ -115,6 +115,7 @@ export function ContactScreen() {
     ["👤", "Falar com o Daniel", LINKS.daniel],
     ["📸", "Instagram", LINKS.instagram],
     ["👍", "Facebook", LINKS.facebook],
+    ["▶️", "YouTube", LINKS.youtube],
     ["📍", "Como chegar (Google Maps)", LINKS.maps],
     ["🌐", "Site do projeto", LINKS.site],
     ["📄", "Estatuto social (PDF)", LINKS.statute],

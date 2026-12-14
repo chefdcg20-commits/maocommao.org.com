@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
-import { ContactView, Frame, Hall, InfoView, NewsList } from "../_hall/WebHall";
+import { ContactView, Frame, Hall, InfoView, JornalView, NewsList } from "../_hall/WebHall";
 
 const ENDPOINT = process.env.NEXT_PUBLIC_FAMILY_ENDPOINT || "https://dfggzyonudpsiyjkkmeh.supabase.co/functions/v1/family-api";
 const ACCESS = "mcm-family-access";
@@ -87,7 +87,7 @@ export default function FamiliaApp() {
   const [mode, setMode] = useState<"login" | "register">("login");
   const [name, setName] = useState("");
   const [students, setStudents] = useState<Student[]>([]);
-  const [view, setView] = useState<"hall" | "home" | "link" | "news" | "info" | "contact" | "student">("hall");
+  const [view, setView] = useState<"hall" | "home" | "link" | "news" | "jornal" | "info" | "contact" | "student">("hall");
   const [current, setCurrent] = useState<Student | null>(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -155,9 +155,15 @@ export default function FamiliaApp() {
 
   if (view === "hall") {
     return <Hall name={name} roleLabel="Família" group="Acompanhamento" onLogout={() => signOut()} onPick={(key) => setView(key === "students" ? "home" : (key as typeof view))}
-      tiles={[{ key: "students", icon: "🥋", label: "Meus alunos", hint: "Presenças e faixa" }, { key: "news", icon: "📢", label: "Avisos" }]} />;
+      tiles={[{ key: "students", icon: "🥋", label: "Meus alunos", hint: "Presenças e faixa" }, { key: "news", icon: "📢", label: "Avisos" }]}
+      extra={[
+        { key: "jornal", icon: "📰", label: "Jornal do Jiu-Jitsu", hint: "Resultados, competições e alertas" },
+        { key: "diario", icon: "🗞️", label: "Diário Mão Com Mão", hint: "Notícias do projeto", href: "/diario/" },
+        { key: "galeria", icon: "🖼️", label: "Galeria", hint: "Fotos do projeto", href: "/#galeria" },
+      ]} />;
   }
   if (view === "news") return <Frame onBack={() => setView("hall")}><NewsList call={api} action="announcements" /></Frame>;
+  if (view === "jornal") return <Frame onBack={() => setView("hall")}><JornalView call={api} /></Frame>;
   if (view === "info") return <Frame onBack={() => setView("hall")}><InfoView call={api} canEdit={false} /></Frame>;
   if (view === "contact") return <Frame onBack={() => setView("hall")}><ContactView /></Frame>;
   if (view === "link") return <LinkView onBack={(done) => { setView("home"); if (done) load(); }} />;

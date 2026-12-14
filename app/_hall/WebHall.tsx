@@ -16,6 +16,7 @@ const LINKS: [string, string, string][] = [
   ["👤", "Falar com o Daniel", "https://wa.me/5511982984625"],
   ["📸", "Instagram", "https://www.instagram.com/mao.com.mao?igsh=YW1wcGcyd2w2MzR2"],
   ["👍", "Facebook", "https://www.facebook.com/share/1Pf1rx1mYQ/"],
+  ["▶️", "YouTube", "https://www.youtube.com/@M%C3%A3oComM%C3%A3o"],
   ["📍", "Como chegar (Google Maps)", "https://maps.app.goo.gl/UwXmbHq4v2GXDK336?g_st=ac"],
   ["🌐", "Site do projeto", "/"],
   ["📄", "Estatuto social (PDF)", "/documentos/estatuto-social-mao-com-mao.pdf"],
@@ -30,7 +31,7 @@ export const COMMON_TILES: Tile[] = [
 ];
 
 // Hall de entrada com blocos conforme o perfil.
-export function Hall({ name, roleLabel, group, tiles, onPick, onLogout, featured }: { name: string; roleLabel: string; group: string; tiles: Tile[]; onPick: (key: string) => void; onLogout: () => void; featured?: Featured }) {
+export function Hall({ name, roleLabel, group, tiles, onPick, onLogout, featured, extra = [] }: { name: string; roleLabel: string; group: string; tiles: Tile[]; onPick: (key: string) => void; onLogout: () => void; featured?: Featured; extra?: Tile[] }) {
   const card = "relative flex min-h-28 flex-col justify-end rounded-2xl border border-slate-800 bg-slate-900 p-4 text-left";
   const inner = (t: Tile) => (
     <>
@@ -73,7 +74,7 @@ export function Hall({ name, roleLabel, group, tiles, onPick, onLogout, featured
       <p className="text-xs font-extrabold uppercase tracking-widest text-slate-400">{group}</p>
       {grid(tiles)}
       <p className="text-xs font-extrabold uppercase tracking-widest text-slate-400">Projeto</p>
-      {grid(COMMON_TILES)}
+      {grid([...extra, ...COMMON_TILES])}
     </div>
   );
 }
@@ -144,6 +145,33 @@ export function NewsList({ call, action }: { call: Call; action: string }) {
           <p className="text-sm text-slate-400">{fmt(a.created_at)}</p>
           <p className="whitespace-pre-line">{a.body}</p>
         </div>
+      ))}
+    </div>
+  );
+}
+
+const NEWS_CATS: Record<string, string> = { resultados: "🏆 Resultados", calendario: "📅 Calendário", alertas: "🚨 Alertas", noticias: "📰 Notícias" };
+
+// Jornal do Jiu-Jitsu, so leitura (quem publica sao os mestres).
+export function JornalView({ call }: { call: Call }) {
+  const [posts, setPosts] = useState<any[] | null>(null);
+  const [error, setError] = useState("");
+  useEffect(() => { call({ action: "news" }).then((r) => (r.ok ? setPosts(r.data.posts) : setError("Não foi possível carregar o jornal."))); }, [call]);
+  return (
+    <div className="space-y-3">
+      <h2 className="text-2xl font-black text-amber-400">Jornal do Jiu-Jitsu</h2>
+      <p className="text-sm text-slate-400">Resultados, competições, alertas e notícias</p>
+      {error && <p role="alert" className="rounded-xl bg-red-500/15 p-3 text-sm text-red-300">{error}</p>}
+      {posts === null && !error && <p className="text-slate-400">Carregando...</p>}
+      {posts && !posts.length && <p className="p-6 text-center text-slate-400">Nenhuma notícia por aqui ainda.</p>}
+      {posts?.map((p) => (
+        <article key={p.id} className={`space-y-1 rounded-2xl border bg-slate-900 p-3 ${p.pinned ? "border-amber-400" : "border-slate-800"}`}>
+          <p className="text-xs text-slate-400">{NEWS_CATS[p.category] || p.category}{p.pinned ? " · 📌 fixada" : ""}</p>
+          <h3 className="font-extrabold">{p.title}</h3>
+          <p className="text-xs text-slate-500">{p.event_date ? `Evento: ${fmt(p.event_date)} · ` : ""}Publicado em {fmt(p.created_at)}</p>
+          {p.summary && <p className="whitespace-pre-line text-sm text-slate-300">{p.summary}</p>}
+          {p.source_url && <a href={p.source_url} target="_blank" rel="noopener noreferrer" className="inline-block rounded-xl bg-amber-400 px-4 py-2 text-sm font-black text-slate-950">Ler na fonte{p.source_name ? ` (${p.source_name})` : ""}</a>}
+        </article>
       ))}
     </div>
   );

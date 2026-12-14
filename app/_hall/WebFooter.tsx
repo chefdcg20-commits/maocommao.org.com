@@ -2,6 +2,7 @@ const ITEMS: [string, string, string][] = [
   ["🌐", "Site", "/"],
   ["📸", "Instagram", "https://www.instagram.com/mao.com.mao?igsh=YW1wcGcyd2w2MzR2"],
   ["👍", "Facebook", "https://www.facebook.com/share/1Pf1rx1mYQ/"],
+  ["▶️", "YouTube", "https://www.youtube.com/@M%C3%A3oComM%C3%A3o"],
   ["💬", "Grupo", "https://chat.whatsapp.com/HKVWuTNfP1XImKgvemIzGs?s=cl&p=a&ilr=1&amv=0"],
   ["📍", "Mapa", "https://maps.app.goo.gl/UwXmbHq4v2GXDK336?g_st=ac"],
 ];
