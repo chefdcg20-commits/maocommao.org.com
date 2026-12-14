@@ -22,6 +22,11 @@ const BELT: Record<string, { main: string; stripe?: string; label: string }> = {
   blue: { main: "#2563eb", label: "Azul" }, purple: { main: "#7e22ce", label: "Roxa" }, brown: { main: "#78350f", label: "Marrom" }, black: { main: "#111", label: "Preta" },
 };
 
+// Primeiro relatorio, igual para todos os alunos (so o nome muda).
+const REPORT_TITLE = "Relatório de reconhecimento · Graduação 2026";
+const REPORT_BODY = "A Graduação 2026 do Projeto Mão Com Mão celebrou uma conquista que também é sua: a sua evolução no tatame.\n\nEste relatório reconhece o seu desempenho, o seu esforço e a sua dedicação. Cada treino, cada recomeço e cada vez que você escolheu estar presente contaram. Você está evoluindo, e nós estamos vendo.\n\nO jiu-jitsu ensina respeito, disciplina, paciência e coragem. Leve isso para casa, para a escola e para a vida.\n\nÀ família, o nosso muito obrigado: o apoio de vocês faz parte dessa vitória.\n\nContinue firme. Estamos juntos, mão com mão. Oss!";
+const REPORT_SIGN = "Mestres do Projeto Mão Com Mão · 13/12/2026";
+
 const ERRORS: Record<string, string> = {
   invalid_credentials: "E-mail ou senha incorretos.",
   invalid_height: "Confira a altura (entre 50 e 230 cm).",
@@ -280,6 +285,12 @@ function StudentView({ student, onBack }: { student: Student; onBack: (removed: 
           <p className="text-sm text-slate-400">Treino: {student.training_time ? `${student.training_time.slice(0, 2)}h` : "—"}</p>
         </div>
       </div>
+      <article className="space-y-2 rounded-2xl border border-amber-400 bg-slate-900 p-4">
+        <h2 className="font-black text-amber-400">🏅 {REPORT_TITLE}</h2>
+        <p className="text-lg font-extrabold">Parabéns, {student.name.trim().split(" ")[0]}! 🥋</p>
+        <p className="whitespace-pre-line leading-relaxed">{REPORT_BODY}</p>
+        <p className="text-sm text-slate-400">{REPORT_SIGN}</p>
+      </article>
       <div className="grid grid-cols-3 gap-2 text-center">
         <div className="rounded-2xl border border-slate-800 bg-slate-900 p-3"><p className="text-3xl font-black text-emerald-400">{student.attendance_month}</p><p className="text-xs text-slate-400">no mês</p></div>
         <div className="rounded-2xl border border-slate-800 bg-slate-900 p-3"><p className="text-3xl font-black text-amber-400">{student.attendance_total}</p><p className="text-xs text-slate-400">no total</p></div>
