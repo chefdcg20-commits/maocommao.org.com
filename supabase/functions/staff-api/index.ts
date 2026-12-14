@@ -2,6 +2,7 @@
 // API da equipe (mestres e professores): login, lista de chamada, presenca e vinculo de cartoes NFC.
 // Professores so recebem dados minimos (nome, foto, horario, faixa) de alunos APROVADOS.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { notifyFamilies } from "../_shared/push.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*", // o app Android nao tem origem web; toda acao exige token de equipe
@@ -329,10 +330,46 @@ Deno.serve(async (request) => {
       if (!title || !text) return json({ error: "missing_field" }, 400);
       const { error } = await supabase.from("announcements").insert({ title, body: text, created_by: userId });
       if (error) return json({ error: "server_error" }, 500);
-      return json({ ok: true });
+      const notified = await notifyFamilies(supabase, "Há um novo aviso para as famílias.");
+      return json({ ok: true, notified });
     }
     if (body.action === "remove_announcement") {
       const { error } = await supabase.from("announcements").update({ active: false }).eq("id", String(body.id || ""));
+      if (error) return json({ error: "server_error" }, 500);
+      return json({ ok: true });
+    }
+
+    // Relatorio do aluno: para todos (sem enrollment_id) ou so para um aluno.
+    if (body.action === "reports_list") {
+      const [{ data: reports, error }, { data: students }] = await Promise.all([
+        supabase.from("student_reports").select("id, enrollment_id, title, body, created_at").eq("active", true).order("created_at", { ascending: false }).limit(50),
+        supabase.from("student_enrollments").select("id, student_full_name").eq("status", "approved"),
+      ]);
+      if (error) { console.error(`[staff] stage=reports db_code=${error.code ?? "?"}`); return json({ error: "server_error" }, 500); }
+      const collator = new Intl.Collator("pt-BR", { sensitivity: "base", numeric: true });
+      const list = (students || []).map((s) => ({ id: s.id, name: String(s.student_full_name || "").trim() })).sort((a, b) => collator.compare(a.name, b.name));
+      const names = new Map(list.map((s) => [s.id, s.name]));
+      return json({
+        students: list,
+        reports: reports.map((r) => ({ id: r.id, student: r.enrollment_id ? names.get(r.enrollment_id) || "Aluno" : null, title: r.title, body: r.body, created_at: r.created_at })),
+      });
+    }
+    if (body.action === "report_publish") {
+      const title = String(body.title || "").trim().slice(0, 120);
+      const text = String(body.body || "").trim().slice(0, 3000);
+      const enrollment_id = String(body.enrollment_id || "") || null;
+      if (!title || !text) return json({ error: "missing_field" }, 400);
+      if (enrollment_id) {
+        const { data: student } = await supabase.from("student_enrollments").select("id").eq("id", enrollment_id).eq("status", "approved").maybeSingle();
+        if (!student) return json({ error: "not_found" }, 404);
+      }
+      const { error } = await supabase.from("student_reports").insert({ enrollment_id, title, body: text, created_by: userId });
+      if (error) { console.error(`[staff] stage=report_publish db_code=${error.code ?? "?"}`); return json({ error: "server_error" }, 500); }
+      const notified = await notifyFamilies(supabase, "O relatório do aluno já está disponível.", enrollment_id);
+      return json({ ok: true, notified });
+    }
+    if (body.action === "report_remove") {
+      const { error } = await supabase.from("student_reports").update({ active: false }).eq("id", String(body.id || ""));
       if (error) return json({ error: "server_error" }, 500);
       return json({ ok: true });
     }

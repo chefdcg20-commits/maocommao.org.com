@@ -2,6 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { ContactView, Frame, Hall, InfoView, JornalView, NewsList } from "../_hall/WebHall";
+import { disableNotifications, NotifyButton } from "./NotifyButton";
 
 const ENDPOINT = process.env.NEXT_PUBLIC_FAMILY_ENDPOINT || "https://dfggzyonudpsiyjkkmeh.supabase.co/functions/v1/family-api";
 const ACCESS = "mcm-family-access";
@@ -21,11 +22,6 @@ const BELT: Record<string, { main: string; stripe?: string; label: string }> = {
   green_white: { main: "#16a34a", stripe: "#f4f4f5", label: "Verde e branca" }, green: { main: "#16a34a", label: "Verde" }, green_black: { main: "#16a34a", stripe: "#111", label: "Verde e preta" },
   blue: { main: "#2563eb", label: "Azul" }, purple: { main: "#7e22ce", label: "Roxa" }, brown: { main: "#78350f", label: "Marrom" }, black: { main: "#111", label: "Preta" },
 };
-
-// Primeiro relatorio, igual para todos os alunos (so o nome muda).
-const REPORT_TITLE = "Relatório de reconhecimento · Graduação 2026";
-const REPORT_BODY = "A Graduação 2026 do Projeto Mão Com Mão celebrou uma conquista que também é sua: a sua evolução no tatame.\n\nEste relatório reconhece o seu desempenho, o seu esforço e a sua dedicação. Cada treino, cada recomeço e cada vez que você escolheu estar presente contaram. Você está evoluindo, e nós estamos vendo.\n\nO jiu-jitsu ensina respeito, disciplina, paciência e coragem. Leve isso para casa, para a escola e para a vida.\n\nÀ família, o nosso muito obrigado: o apoio de vocês faz parte dessa vitória.\n\nContinue firme. Estamos juntos, mão com mão. Oss!";
-const REPORT_SIGN = "Mestres do Projeto Mão Com Mão · 13/12/2026";
 
 const ERRORS: Record<string, string> = {
   invalid_credentials: "E-mail ou senha incorretos.",
@@ -159,13 +155,13 @@ export default function FamiliaApp() {
   }
 
   if (view === "hall") {
-    return <Hall name={name} roleLabel="Família" group="Acompanhamento" onLogout={() => signOut()} onPick={(key) => setView(key === "students" ? "home" : (key as typeof view))}
+    return <div className="space-y-4"><NotifyButton call={api} /><Hall name={name} roleLabel="Família" group="Acompanhamento" onLogout={() => { disableNotifications(api).catch(() => undefined).finally(() => signOut()); }} onPick={(key) => setView(key === "students" ? "home" : (key as typeof view))}
       tiles={[{ key: "students", icon: "🥋", label: "Meus alunos", hint: "Presenças e faixa" }, { key: "news", icon: "📢", label: "Avisos" }]}
       extra={[
         { key: "jornal", icon: "📰", label: "Jornal do Jiu-Jitsu", hint: "Resultados, competições e alertas" },
         { key: "diario", icon: "🗞️", label: "Diário Mão Com Mão", hint: "Notícias do projeto", href: "/diario/" },
         { key: "galeria", icon: "🖼️", label: "Galeria", hint: "Fotos do projeto", href: "/#galeria" },
-      ]} />;
+      ]} /></div>;
   }
   if (view === "news") return <Frame onBack={() => setView("hall")}><NewsList call={api} action="announcements" /></Frame>;
   if (view === "jornal") return <Frame onBack={() => setView("hall")}><JornalView call={api} /></Frame>;
@@ -237,7 +233,7 @@ function LinkView({ onBack }: { onBack: (done: boolean) => void }) {
 }
 
 function StudentView({ student, onBack }: { student: Student; onBack: (removed: boolean) => void }) {
-  const [detail, setDetail] = useState<{ attendance: string[]; belt_history: { at: string; belt: string | null; stripes: number }[] } | null>(null);
+  const [detail, setDetail] = useState<{ reports?: { id: string; individual: boolean; title: string; body: string; created_at: string }[]; attendance: string[]; belt_history: { at: string; belt: string | null; stripes: number }[] } | null>(null);
   const [text, setText] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -285,12 +281,13 @@ function StudentView({ student, onBack }: { student: Student; onBack: (removed: 
           <p className="text-sm text-slate-400">Treino: {student.training_time ? `${student.training_time.slice(0, 2)}h` : "—"}</p>
         </div>
       </div>
-      <article className="space-y-2 rounded-2xl border border-amber-400 bg-slate-900 p-4">
-        <h2 className="font-black text-amber-400">🏅 {REPORT_TITLE}</h2>
-        <p className="text-lg font-extrabold">Parabéns, {student.name.trim().split(" ")[0]}! 🥋</p>
-        <p className="whitespace-pre-line leading-relaxed">{REPORT_BODY}</p>
-        <p className="text-sm text-slate-400">{REPORT_SIGN}</p>
-      </article>
+      {detail?.reports?.map((r) => (
+        <article key={r.id} className="space-y-2 rounded-2xl border border-amber-400 bg-slate-900 p-4">
+          <h2 className="font-black text-amber-400">🏅 {r.title}</h2>
+          <p className="text-xs text-slate-400">{fmt(r.created_at)}{r.individual ? " · recado só para este aluno" : ""}</p>
+          <p className="whitespace-pre-line leading-relaxed">{r.body.replaceAll("{nome}", student.name.trim().split(" ")[0])}</p>
+        </article>
+      ))}
       <div className="grid grid-cols-3 gap-2 text-center">
         <div className="rounded-2xl border border-slate-800 bg-slate-900 p-3"><p className="text-3xl font-black text-emerald-400">{student.attendance_month}</p><p className="text-xs text-slate-400">no mês</p></div>
         <div className="rounded-2xl border border-slate-800 bg-slate-900 p-3"><p className="text-3xl font-black text-amber-400">{student.attendance_total}</p><p className="text-xs text-slate-400">no total</p></div>

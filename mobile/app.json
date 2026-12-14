@@ -17,7 +17,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "org.maocommao.chamada",
-      "versionCode": 11,
+      "versionCode": 12,
       "permissions": [
         "android.permission.NFC"
       ]

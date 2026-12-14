@@ -148,6 +148,7 @@ export function AnnounceView({ call }: { call: Call }) {
         <input className={input} placeholder="Novo código (opcional)" value={newCode} onChange={(e) => setNewCode(e.target.value)} />
         <button className={btn2} disabled={newCode.trim().length < 6} onClick={changeCode}>Trocar código</button>
       </div>
+      <ReportEditor call={call} />
       <p className="font-extrabold">Novo aviso</p>
       <input className={input} placeholder="Título" maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} />
       <textarea className={`${input} min-h-24`} placeholder="Texto do aviso" maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} />
@@ -160,6 +161,59 @@ export function AnnounceView({ call }: { call: Call }) {
           <p className="text-sm text-slate-400">{fmt(a.created_at)}</p>
           <p>{a.body}</p>
           <button className={btn2} onClick={() => remove(a.id)}>Remover</button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// Relatorio do aluno (so mestres): para todos ou so para um. A familia recebe notificacao.
+function ReportEditor({ call }: { call: Call }) {
+  const [data, setData] = useState<{ students: { id: string; name: string }[]; reports: any[] }>({ students: [], reports: [] });
+  const [who, setWho] = useState("");
+  const [title, setTitle] = useState("");
+  const [text, setText] = useState("");
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(async () => {
+    const result = await call({ action: "reports_list" });
+    if (result.ok) setData(result.data); else setMessage("Não foi possível carregar os relatórios.");
+  }, [call]);
+  useEffect(() => { load(); }, [load]);
+
+  async function publish() {
+    if (!title.trim() || !text.trim()) return setMessage("Escreva o título e o texto do relatório.");
+    const name = data.students.find((s) => s.id === who)?.name;
+    if (!confirm(name ? `Publicar só para ${name}?` : "Publicar para TODOS os alunos?")) return;
+    setBusy(true);
+    const result = await call({ action: "report_publish", enrollment_id: who, title, body: text });
+    setBusy(false);
+    if (!result.ok) return setMessage("Não foi possível publicar.");
+    setMessage(`Publicado. Notificações enviadas: ${result.data.notified}.`);
+    setText(""); setWho(""); load();
+  }
+  async function remove(id: string) {
+    if (!confirm("Remover este relatório?")) return;
+    await call({ action: "report_remove", id }); load();
+  }
+
+  return (
+    <div className="space-y-2 rounded-2xl border border-amber-400 bg-slate-900 p-3">
+      <p className="font-extrabold text-amber-400">Relatório dos alunos</p>
+      <select className={input} value={who} onChange={(e) => setWho(e.target.value)}>
+        <option value="">Todos os alunos</option>
+        {data.students.map((s) => <option key={s.id} value={s.id}>Só para {s.name}</option>)}
+      </select>
+      <input className={input} placeholder="Título (ex.: Relatório da semana)" maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} />
+      <textarea className={`${input} min-h-32`} placeholder="Texto do relatório. Escreva {nome} onde deve aparecer o nome do aluno." maxLength={3000} value={text} onChange={(e) => setText(e.target.value)} />
+      <button className={btn} disabled={busy} onClick={publish}>{busy ? "Publicando..." : "Publicar relatório"}</button>
+      {message && <p role="status" className="text-sm text-slate-300">{message}</p>}
+      {data.reports.map((r) => (
+        <div key={r.id} className="space-y-1 rounded-xl border border-slate-800 p-2">
+          <p className="font-bold">{r.title}</p>
+          <p className="text-xs text-slate-400">{fmt(r.created_at)} · {r.student || "Todos"}</p>
+          <button className="text-sm text-slate-400 underline" onClick={() => remove(r.id)}>Remover</button>
         </div>
       ))}
     </div>

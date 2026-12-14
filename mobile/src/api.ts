@@ -38,7 +38,7 @@ export type Enrollment = {
   membership_number: string | null; card_valid_until: string | null; created_at: string; photo_url: string | null;
   height_cm: number | null; weight_kg: number | null;
 };
-export type FamilyDetail = { attendance: string[]; belt_history: { at: string; belt: string | null; stripes: number }[] };
+export type FamilyDetail = { reports?: { id: string; individual: boolean; title: string; body: string; created_at: string }[]; attendance: string[]; belt_history: { at: string; belt: string | null; stripes: number }[] };
 
 export class ApiError extends Error {
   constructor(public code: string, public status: number) { super(code); }

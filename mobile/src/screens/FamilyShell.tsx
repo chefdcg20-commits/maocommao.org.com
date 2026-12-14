@@ -5,11 +5,6 @@ import { BELT_COLORS } from "../belts";
 import { colors } from "../theme";
 import { BeltBar, Button, fmtDate, Header, styles } from "../ui";
 
-// Primeiro relatorio, igual para todos os alunos (so o nome muda).
-const REPORT_TITLE = "Relatório de reconhecimento · Graduação 2026";
-const REPORT_BODY = "A Graduação 2026 do Projeto Mão Com Mão celebrou uma conquista que também é sua: a sua evolução no tatame.\n\nEste relatório reconhece o seu desempenho, o seu esforço e a sua dedicação. Cada treino, cada recomeço e cada vez que você escolheu estar presente contaram. Você está evoluindo, e nós estamos vendo.\n\nO jiu-jitsu ensina respeito, disciplina, paciência e coragem. Leve isso para casa, para a escola e para a vida.\n\nÀ família, o nosso muito obrigado: o apoio de vocês faz parte dessa vitória.\n\nContinue firme. Estamos juntos, mão com mão. Oss!";
-const REPORT_SIGN = "Mestres do Projeto Mão Com Mão · 13/12/2026";
-
 type View_ = { name: "home" } | { name: "link" } | { name: "student"; student: FamilyStudent };
 
 // Area da familia: pais/responsaveis e alunos adultos veem so os alunos que vincularam.
@@ -168,12 +163,13 @@ function StudentScreen({ student, onBack }: { student: FamilyStudent; onBack: (r
         </View>
       </View>
 
-      <View style={[styles.card, { borderColor: colors.amber }]}>
-        <Text style={[styles.strong, { color: colors.amber }]}>🏅 {REPORT_TITLE}</Text>
-        <Text style={[styles.strong, { fontSize: 18, marginTop: 8 }]}>Parabéns, {student.name.trim().split(" ")[0]}! 🥋</Text>
-        <Text style={[styles.text, { marginTop: 8, lineHeight: 22 }]}>{REPORT_BODY}</Text>
-        <Text style={[styles.muted, { marginTop: 8 }]}>{REPORT_SIGN}</Text>
-      </View>
+      {detail?.reports?.map((r) => (
+        <View key={r.id} style={[styles.card, { borderColor: colors.amber }]}>
+          <Text style={[styles.strong, { color: colors.amber }]}>🏅 {r.title}</Text>
+          <Text style={styles.muted}>{fmtDate(r.created_at)}{r.individual ? " · recado só para este aluno" : ""}</Text>
+          <Text style={[styles.text, { marginTop: 8, lineHeight: 22 }]}>{r.body.split("{nome}").join(student.name.trim().split(" ")[0])}</Text>
+        </View>
+      ))}
 
       <View style={{ flexDirection: "row", gap: 8, marginBottom: 8 }}>
         <View style={[styles.card, { flex: 1, alignItems: "center" }]}><Text style={{ color: colors.green, fontSize: 28, fontWeight: "900" }}>{student.attendance_month}</Text><Text style={styles.muted}>no mês</Text></View>

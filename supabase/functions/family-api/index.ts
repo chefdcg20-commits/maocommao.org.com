@@ -3,6 +3,7 @@
 // matricula + data de nascimento, acompanhamento (presencas, faixa) e mensagens para os mestres.
 // Cada conta so enxerga os alunos que ela mesma vinculou.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { isPushEndpoint, vapidKeys } from "../_shared/push.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*", // o app Android nao tem origem web; toda acao exige token
@@ -178,12 +179,15 @@ Deno.serve(async (request) => {
       const id = String(body.enrollment_id || "");
       if (!(await linkedIds()).includes(id)) return json({ error: "not_found" }, 404);
       const sinceDate = new Date(Date.now() - 180 * 86400_000).toISOString().slice(0, 10);
-      const [{ data: att }, { data: events }] = await Promise.all([
+      const [{ data: att }, { data: events }, { data: reports }] = await Promise.all([
         supabase.from("attendance").select("session_date").eq("enrollment_id", id).gte("session_date", sinceDate).order("session_date", { ascending: false }),
         supabase.from("enrollment_events").select("created_at, metadata").eq("enrollment_id", id).eq("event_type", "belt_changed").order("created_at", { ascending: false }).limit(30),
+        // Relatorios para todos + os deste aluno (o vinculo ja foi conferido acima).
+        supabase.from("student_reports").select("id, enrollment_id, title, body, created_at").eq("active", true).or(`enrollment_id.is.null,enrollment_id.eq.${id}`).order("created_at", { ascending: false }).limit(12),
       ]);
       return json({
         attendance: (att || []).map((a) => a.session_date),
+        reports: (reports || []).map((r) => ({ id: r.id, individual: Boolean(r.enrollment_id), title: r.title, body: r.body, created_at: r.created_at })),
         belt_history: (events || []).map((e) => ({ at: e.created_at, belt: e.metadata?.belt ?? null, stripes: e.metadata?.stripes ?? 0 })),
       });
     }
@@ -237,6 +241,24 @@ Deno.serve(async (request) => {
     if (body.action === "announcements") {
       const { data } = await supabase.from("announcements").select("id, title, body, created_at").eq("active", true).order("created_at", { ascending: false }).limit(30);
       return json({ announcements: data || [] });
+    }
+
+    // Notificacoes no navegador.
+    if (body.action === "push_key") return json({ key: (await vapidKeys(supabase)).publicKey });
+    if (body.action === "push_subscribe") {
+      const endpoint = String(body.endpoint || "");
+      const p256dh = String(body.p256dh || "");
+      const auth = String(body.auth || "");
+      if (endpoint.length > 1000 || !isPushEndpoint(endpoint) || !/^[A-Za-z0-9_=-]{60,120}$/.test(p256dh) || !/^[A-Za-z0-9_=-]{16,40}$/.test(auth)) return json({ error: "invalid_request" }, 400);
+      const { count } = await supabase.from("push_subscriptions").select("id", { count: "exact", head: true }).eq("user_id", userId);
+      if ((count || 0) >= 10) await supabase.from("push_subscriptions").delete().eq("user_id", userId);
+      const { error } = await supabase.from("push_subscriptions").upsert({ user_id: userId, endpoint, p256dh, auth }, { onConflict: "endpoint" });
+      if (error) { console.error(`[family] stage=push_subscribe db_code=${error.code ?? "?"}`); return json({ error: "server_error" }, 500); }
+      return json({ ok: true });
+    }
+    if (body.action === "push_unsubscribe") {
+      await supabase.from("push_subscriptions").delete().eq("user_id", userId).eq("endpoint", String(body.endpoint || ""));
+      return json({ ok: true });
     }
 
     return json({ error: "invalid_request" }, 400);

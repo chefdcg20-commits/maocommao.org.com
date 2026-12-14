@@ -3,6 +3,7 @@ import { Alert, ScrollView, Text, TextInput, View } from "react-native";
 import { Announcement, api, ApiError, errorText } from "../api";
 import { colors } from "../theme";
 import { Button, fmtDate, Header, styles } from "../ui";
+import ReportEditor from "./ReportEditor";
 
 // Avisos para a familia e codigo de cadastro do grupo (so mestres).
 export default function AnnounceScreen() {
@@ -69,6 +70,8 @@ export default function AnnounceScreen() {
         <TextInput style={[styles.input, { marginTop: 10 }]} placeholder="Novo código (opcional)" placeholderTextColor={colors.muted} autoCapitalize="characters" value={newCode} onChangeText={setNewCode} />
         <Button label="Trocar código" kind="secondary" onPress={changeCode} disabled={newCode.trim().length < 6} />
       </View>
+
+      <ReportEditor />
 
       <Text style={[styles.strong, { marginVertical: 8 }]}>Novo aviso</Text>
       <TextInput style={styles.input} placeholder="Título" placeholderTextColor={colors.muted} value={title} onChangeText={setTitle} maxLength={120} />
