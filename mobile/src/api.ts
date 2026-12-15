@@ -55,6 +55,7 @@ const MESSAGES: Record<string, string> = {
   already_linked: "Este chip já está vinculado a este aluno.",
   student_has_card: "Este aluno já tem carteirinha vinculada. Só um mestre pode trocar.",
   not_found: "Não encontrado.",
+  not_your_tag: "Esta faixa não é de um aluno vinculado à sua conta. Vincule o aluno primeiro (matrícula da carteirinha).",
   invalid_code: "Código do grupo incorreto.",
   email_in_use: "Já existe uma conta com este e-mail. Use Entrar.",
   weak_password: "A senha precisa ter pelo menos 8 caracteres.",

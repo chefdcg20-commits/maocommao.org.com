@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Alert, Image, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from "react-native";
-import { api, errorText, FamilyDetail, FamilyStudent } from "../api";
+import { api, ApiError, errorText, FamilyDetail, FamilyStudent } from "../api";
 import { BELT_COLORS } from "../belts";
+import { cancelRead, nfcStatus, openNfcSettings, readUid } from "../nfc";
 import { colors } from "../theme";
 import { BeltBar, Button, fmtDate, Header, styles } from "../ui";
 
-type View_ = { name: "home" } | { name: "link" } | { name: "student"; student: FamilyStudent };
+type View_ = { name: "home" } | { name: "link" } | { name: "student"; student: FamilyStudent; fromBelt?: boolean };
 
 // Area da familia: pais/responsaveis e alunos adultos veem so os alunos que vincularam.
 export default function FamilyShell({ onLogout }: { onLogout: () => void }) {
@@ -13,6 +14,34 @@ export default function FamilyShell({ onLogout }: { onLogout: () => void }) {
   const [students, setStudents] = useState<FamilyStudent[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [scanning, setScanning] = useState(false);
+
+  // Encosta o celular na faixa (ou carteirinha): abre a area do aluno, se ele estiver vinculado a esta conta.
+  async function scanBelt() {
+    setError("");
+    let nfc: Awaited<ReturnType<typeof nfcStatus>>;
+    try { nfc = await nfcStatus(); } catch { nfc = "unsupported"; }
+    if (nfc === "unsupported") return setError("Este celular não tem NFC.");
+    if (nfc === "disabled") {
+      Alert.alert("NFC desligado", "Ligue o NFC para ler a faixa.", [{ text: "Abrir configurações", onPress: openNfcSettings }, { text: "Cancelar", style: "cancel" }]);
+      return;
+    }
+    if (!students.length) return setError("Vincule o aluno primeiro (botão \"Vincular aluno\").");
+    setScanning(true);
+    try {
+      const uid = await readUid();
+      const res = await api<{ enrollment_id: string }>({ action: "tag_scan", tag_uid: uid }, "family");
+      const found = students.find((s) => s.id === res.enrollment_id);
+      if (found) setView({ name: "student", student: found, fromBelt: true });
+      else setError("Aluno não encontrado. Puxe a tela para atualizar e tente de novo.");
+    } catch (e) {
+      // Cancelar a leitura nao e erro.
+      if (e instanceof ApiError) setError(errorText(e));
+    } finally {
+      setScanning(false);
+      cancelRead();
+    }
+  }
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -31,13 +60,23 @@ export default function FamilyShell({ onLogout }: { onLogout: () => void }) {
   useEffect(() => { load(); }, [load]);
 
   if (view.name === "link") return <LinkScreen onBack={(done) => { setView({ name: "home" }); if (done) load(); }} />;
-  if (view.name === "student") return <StudentScreen student={view.student} onBack={(removed) => { setView({ name: "home" }); if (removed) load(); }} />;
+  if (view.name === "student") return <StudentScreen student={view.student} fromBelt={view.fromBelt} onBack={(removed) => { setView({ name: "home" }); if (removed) load(); }} />;
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={{ paddingBottom: 60 }} refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor={colors.amber} />}>
       <Header title="Meus alunos" sub="Pais, responsáveis e alunos" />
       {!!error && <Text style={styles.error}>{error}</Text>}
-      <Button label="Vincular aluno" onPress={() => setView({ name: "link" })} />
+      {scanning ? (
+        <View style={[styles.card, { borderColor: colors.amber, alignItems: "center", gap: 8 }]}>
+          <Text style={[styles.strong, { color: colors.amber, fontSize: 18 }]}>Encoste o celular na faixa</Text>
+          <Text style={styles.muted}>Mantenha o celular parado em cima do chip.</Text>
+          <ActivityIndicator color={colors.amber} />
+          <Button label="Cancelar" kind="secondary" onPress={() => { cancelRead(); setScanning(false); }} />
+        </View>
+      ) : (
+        <Button label="🥋 Ler minha faixa" onPress={scanBelt} />
+      )}
+      <Button label="Vincular aluno" kind="secondary" onPress={() => setView({ name: "link" })} />
       {loading && !students.length ? <ActivityIndicator color={colors.amber} style={{ marginTop: 30 }} /> : null}
       {!loading && !students.length && !error && (
         <Text style={styles.empty}>Nenhum aluno vinculado ainda.{"\n"}Toque em "Vincular aluno" e informe a matrícula da carteirinha e a data de nascimento.</Text>
@@ -101,11 +140,12 @@ function LinkScreen({ onBack }: { onBack: (done: boolean) => void }) {
   );
 }
 
-function StudentScreen({ student, onBack }: { student: FamilyStudent; onBack: (removed: boolean) => void }) {
+function StudentScreen({ student, fromBelt, onBack }: { student: FamilyStudent; fromBelt?: boolean; onBack: (removed: boolean) => void }) {
   const [detail, setDetail] = useState<FamilyDetail | null>(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [news, setNews] = useState<{ id: string; title: string; category: string }[]>([]);
   const [height, setHeight] = useState(student.height_cm ? String(student.height_cm) : "");
   const [weight, setWeight] = useState(student.weight_kg ? String(student.weight_kg).replace(".", ",") : "");
   const age = student.birth_date ? Math.floor((Date.now() - new Date(`${student.birth_date}T00:00:00`).getTime()) / 31_557_600_000) : null;
@@ -126,6 +166,12 @@ function StudentScreen({ student, onBack }: { student: FamilyStudent; onBack: (r
   useEffect(() => {
     api<FamilyDetail>({ action: "student_detail", enrollment_id: student.id }, "family").then(setDetail).catch((e) => setError(errorText(e)));
   }, [student.id]);
+
+  // Ao chegar pela faixa, mostra tambem as ultimas noticias do Jornal.
+  useEffect(() => {
+    if (!fromBelt) return;
+    api<{ posts: { id: string; title: string; category: string }[] }>({ action: "news" }, "family").then((r) => setNews(r.posts.slice(0, 3))).catch(() => undefined);
+  }, [fromBelt]);
 
   async function send() {
     if (!message.trim()) return;
@@ -162,6 +208,15 @@ function StudentScreen({ student, onBack }: { student: FamilyStudent; onBack: (r
           <Text style={styles.muted}>Treino: {student.training_time ? `${student.training_time.slice(0, 2)}h` : "—"}</Text>
         </View>
       </View>
+
+      {fromBelt && (
+        <View style={[styles.card, { borderColor: colors.green }]}>
+          <Text style={[styles.strong, { color: colors.green, fontSize: 20 }]}>OSS, {student.name.trim().split(" ")[0]}! 🥋</Text>
+          <Text style={[styles.text, { marginTop: 6, lineHeight: 22 }]}>Faixa lida. Cada treino é um passo: continue firme, respeite os colegas e se divirta no tatame!</Text>
+          {news.length > 0 && <Text style={[styles.strong, { marginTop: 12 }]}>📰 Jornal Mão com Mão</Text>}
+          {news.map((n) => <Text key={n.id} style={[styles.muted, { marginTop: 4 }]}>• {n.title}</Text>)}
+        </View>
+      )}
 
       {detail?.reports?.map((r) => (
         <View key={r.id} style={[styles.card, { borderColor: colors.amber }]}>

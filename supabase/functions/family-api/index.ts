@@ -192,6 +192,20 @@ Deno.serve(async (request) => {
       });
     }
 
+    // Leitura da faixa/carteirinha no app: devolve o aluno SO se o chip for de um aluno vinculado a esta conta.
+    // A resposta nao diz de quem e o chip quando nao e da familia (evita descobrir alunos).
+    if (body.action === "tag_scan") {
+      const bucket = `tag:${userId}`;
+      if ((await failures(bucket)) >= 12) return json({ error: "too_many_attempts" }, 429);
+      const uid = String(body.tag_uid || "").replace(/[^0-9a-fA-F]/g, "").toUpperCase();
+      if (uid.length < 8 || uid.length > 20) return json({ error: "invalid_tag" }, 400);
+      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(uid));
+      const hash = Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+      const { data: card } = await supabase.from("nfc_cards").select("enrollment_id").eq("tag_hash", hash).eq("status", "active").maybeSingle();
+      if (!card || !(await linkedIds()).includes(card.enrollment_id)) { await fail(bucket); return json({ error: "not_your_tag" }, 404); }
+      return json({ enrollment_id: card.enrollment_id });
+    }
+
     // A familia atualiza altura e peso do aluno vinculado (a idade e calculada pela data de nascimento).
     if (body.action === "update_body") {
       const id = String(body.enrollment_id || "");
