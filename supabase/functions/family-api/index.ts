@@ -83,7 +83,8 @@ Deno.serve(async (request) => {
       const bucket = `reg:${ip}`;
       if ((await failures(bucket)) >= 8) return json({ error: "too_many_attempts" }, 429);
       const { data: setting } = await supabase.from("app_settings").select("value").eq("key", "family_signup_code").maybeSingle();
-      if (!setting || norm(body.code) !== norm(setting.value)) { await fail(bucket); return json({ error: "invalid_code" }, 403); }
+      if (!setting || (norm(body.code) !== norm(setting.value) && `MCM${norm(body.code)}` !== norm(setting.value))) { // aceita o codigo com ou sem o prefixo "MCM" (as familias digitam so a parte final)
+         await fail(bucket); return json({ error: "invalid_code" }, 403); }
       const email = String(body.email || "").trim().toLowerCase();
       const password = String(body.password || "");
       const name = String(body.name || "").trim().slice(0, 120);
