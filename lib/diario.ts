@@ -29,6 +29,37 @@ export type DiarioPost = {
 
 export const diarioPosts: DiarioPost[] = [
   {
+    slug: 'turma-das-19h-treino-rivalidade-recado-do-mestre-jiu-jitsu',
+    title: 'Turma das 19h: treino, rivalidade e o recado do mestre',
+    seoTitle: 'Treino de jiu-jítsu em Diadema: turma das 19h e o recado do mestre',
+    excerpt:
+      'O último treino do ano da turma das 19h: técnica, rivalidade na brincadeira e o recado do mestre sobre a evolução de todo mundo em 2026. Assista!',
+    keywords: [
+      'treino de jiu-jítsu em Diadema',
+      'jiu-jítsu infantil em Diadema',
+      'turma das 19h',
+      'Projeto Mão Com Mão',
+      'projeto social de jiu-jítsu'
+    ],
+    category: 'Vídeo',
+    publishedAt: '2026-12-26',
+    publishedLabel: '26 de dezembro de 2026',
+    eventDate: '2026-12-17',
+    eventDateLabel: 'Quinta-feira, 17 de dezembro de 2026',
+    image: '/images/diario-turma-19h-treino-rivalidade.jpg',
+    imageAlt: 'Treino da turma das 19h do Projeto Mão Com Mão: mestre observando e alunos treinando no tatame',
+    imageOrientation: 'wide',
+    youtubeId: 'IT7La4aRusI',
+    youtubeUrl: 'https://youtu.be/IT7La4aRusI',
+    useCustomVideoCover: true,
+    videoPublishedAt: '2026-12-25T07:00:30-03:00',
+    paragraphs: [
+      'A turma das 19h do Projeto Social Mão Com Mão fechou o ano no tatame, em Diadema, com treino de técnica e aquela rivalidade saudável, na brincadeira.',
+      'No vídeo você acompanha a chamada da turma, os treinos e o recado do mestre sobre a evolução de todo mundo em 2026.',
+      'Os treinos acontecem às quintas-feiras, nas turmas das 18h, 19h e 20h. Venha treinar com a gente. Oss!'
+    ]
+  },
+  {
     slug: 'graduacao-2026-faixa-nova-oracao-alegria-jiu-jitsu-diadema',
     title: 'Graduação 2026: faixa nova, oração e muita alegria',
     seoTitle: 'Graduação de jiu-jítsu 2026 em Diadema: faixa nova e muita alegria',
