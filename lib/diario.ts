@@ -29,6 +29,37 @@ export type DiarioPost = {
 
 export const diarioPosts: DiarioPost[] = [
   {
+    slug: 'treino-adulto-das-20h-circuito-despedida-de-2026-jiu-jitsu',
+    title: 'Treino adulto das 20h: circuito e despedida de 2026',
+    seoTitle: 'Jiu-jítsu adulto em Diadema: circuito e despedida de 2026',
+    excerpt:
+      'A turma adulta das 20h fechou o ano com circuito, treino pesado e despedida de 2026 no Projeto Mão Com Mão. Assista!',
+    keywords: [
+      'jiu-jítsu adulto em Diadema',
+      'treino de jiu-jítsu em Diadema',
+      'circuito de treino de jiu-jítsu',
+      'Projeto Mão Com Mão',
+      'projeto social de jiu-jítsu'
+    ],
+    category: 'Vídeo',
+    publishedAt: '2027-01-02',
+    publishedLabel: '2 de janeiro de 2027',
+    eventDate: '2026-12-17',
+    eventDateLabel: 'Quinta-feira, 17 de dezembro de 2026',
+    image: '/images/diario-adulto-20h-circuito-despedida-2026.jpg',
+    imageAlt: 'Turma adulta do Projeto Mão Com Mão fazendo o circuito no tatame no último treino de 2026',
+    imageOrientation: 'wide',
+    youtubeId: '-xl-N6GZhDo',
+    youtubeUrl: 'https://youtu.be/-xl-N6GZhDo',
+    useCustomVideoCover: true,
+    videoPublishedAt: '2027-01-01T07:00:36-03:00',
+    paragraphs: [
+      'A turma adulta das 20h do Projeto Social Mão Com Mão fechou 2026 no tatame, em Diadema, com circuito e treino pesado.',
+      'No vídeo você acompanha o convite para o treino, o circuito e a despedida do ano. Se você quer treinar jiu-jítsu, a porta está aberta.',
+      'Os treinos acontecem às quintas-feiras, nas turmas das 18h, 19h e 20h. Venha treinar com a gente. Oss!'
+    ]
+  },
+  {
     slug: 'turma-das-19h-treino-rivalidade-recado-do-mestre-jiu-jitsu',
     title: 'Turma das 19h: treino, rivalidade e o recado do mestre',
     seoTitle: 'Treino de jiu-jítsu em Diadema: turma das 19h e o recado do mestre',
